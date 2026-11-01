@@ -1,58 +1,58 @@
 package com.cuentasclaras.app.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+private val LocalColoresGlass = staticCompositionLocalOf { ColoresClaros }
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
+/** Uso: CuentasClarasTema.colores.acento */
+object CuentasClarasTema {
+    val colores: ColoresGlass
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalColoresGlass.current
+}
 
 @Composable
 fun CuentasClarasTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    oscuro: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colores = if (oscuro) ColoresOscuros else ColoresClaros
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val esquema = if (oscuro) {
+        darkColorScheme(
+            primary = colores.acento,
+            onPrimary = colores.sobreAcento,
+            background = colores.fondo,
+            onBackground = colores.texto,
+            surface = colores.fondo,
+            onSurface = colores.texto,
+        )
+    } else {
+        lightColorScheme(
+            primary = colores.acento,
+            onPrimary = colores.sobreAcento,
+            background = colores.fondo,
+            onBackground = colores.texto,
+            surface = colores.fondo,
+            onSurface = colores.texto,
+        )
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalColoresGlass provides colores) {
+        MaterialTheme(colorScheme = esquema, typography = Tipografia) {
+            CompositionLocalProvider(LocalContentColor provides colores.texto) {
+                ProvideTextStyle(EstiloNumerosTabulares, content = content)
+            }
+        }
+    }
 }
