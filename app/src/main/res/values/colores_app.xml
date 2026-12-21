@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color de la ventana mientras arranca la app -->
+    <color name="fondo_inicio">#FFEAF0F4</color>
+</resources>

@@ -13,3 +13,18 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Configuración local de Android Studio
+/.idea/
+
+# Archivos de firma: NUNCA se suben (con ellos alguien podría publicar
+# versiones falsas de la app con tu firma)
+*.jks
+*.keystore
+keystore.properties
+
+# APK y bundles generados
+*.apk
+*.aab
+/app/release/
+/app/debug/

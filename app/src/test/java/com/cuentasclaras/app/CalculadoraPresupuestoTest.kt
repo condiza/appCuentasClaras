@@ -16,36 +16,36 @@ class CalculadoraPresupuestoTest {
 
     @Test
     fun totalGastos() {
-        assertEquals(1_212_000L, CalculadoraPresupuesto.totalGastos(presupuesto))
+        assertEquals(2_000_000L, CalculadoraPresupuesto.totalGastos(presupuesto))
     }
 
     @Test
     fun disponible() {
-        assertEquals(1_288_000L, CalculadoraPresupuesto.disponible(presupuesto))
+        assertEquals(1_000_000L, CalculadoraPresupuesto.disponible(presupuesto))
     }
 
     @Test
     fun ahorroEsEl60PorCiento() {
         val ahorro = presupuesto.distribucion.first()
-        assertEquals(772_800L, CalculadoraPresupuesto.montoDestino(presupuesto, ahorro))
+        assertEquals(600_000L, CalculadoraPresupuesto.montoDestino(presupuesto, ahorro))
     }
 
     @Test
     fun pagadoYPendiente() {
-        assertEquals(750_000L, CalculadoraPresupuesto.totalPagado(presupuesto))
-        assertEquals(462_000L, CalculadoraPresupuesto.totalPendiente(presupuesto))
+        assertEquals(1_300_000L, CalculadoraPresupuesto.totalPagado(presupuesto))
+        assertEquals(700_000L, CalculadoraPresupuesto.totalPendiente(presupuesto))
     }
 
     @Test
-    fun metaMotoFaltanTresMeses() {
-        val moto = presupuesto.metas.first()
-        assertEquals(1_681_600L, CalculadoraPresupuesto.faltaMeta(moto))
-        assertEquals(3, CalculadoraPresupuesto.mesesRestantes(moto))
+    fun metaViajeFaltanTresMeses() {
+        val viaje = presupuesto.metas.first()
+        assertEquals(1_800_000L, CalculadoraPresupuesto.faltaMeta(viaje))
+        assertEquals(3, CalculadoraPresupuesto.mesesRestantes(presupuesto, viaje))
     }
 
     @Test
     fun sinAporteMensualNoHayMesesRestantes() {
-        val viaje = MetaAhorro(2, "Viaje", 1_000_000, 0, 0)
-        assertNull(CalculadoraPresupuesto.mesesRestantes(viaje))
+        val casa = MetaAhorro(2, "Casa", 1_000_000, 0, 0)
+        assertNull(CalculadoraPresupuesto.mesesRestantes(presupuesto, casa))
     }
 }

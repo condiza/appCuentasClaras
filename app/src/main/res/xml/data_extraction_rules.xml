@@ -1,19 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Los datos están cifrados con una clave que solo existe en este teléfono,
+    así que no sirve copiarlos a otro: se excluyen de la nube y de la
+    transferencia entre teléfonos. Para pasarlos usa "Crear copia de seguridad".
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="file" path="cuentas.dat" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="file" path="cuentas.dat" />
     </device-transfer>
-    -->
 </data-extraction-rules>

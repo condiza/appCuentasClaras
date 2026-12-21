@@ -9,8 +9,8 @@ class FormatoTest {
 
     @Test
     fun monedaConPuntosDeMiles() {
-        assertEquals("$1.288.000", Formato.moneda(1_288_000))
-        assertEquals("$772.800", Formato.moneda(772_800))
+        assertEquals("$1.500.000", Formato.moneda(1_500_000))
+        assertEquals("$650.300", Formato.moneda(650_300))
     }
 
     @Test
@@ -25,7 +25,7 @@ class FormatoTest {
 
     @Test
     fun monedaNegativa() {
-        assertEquals("-\$772.800", Formato.moneda(-772800))
+        assertEquals("-\$650.300", Formato.moneda(-650300))
     }
 
     @Test

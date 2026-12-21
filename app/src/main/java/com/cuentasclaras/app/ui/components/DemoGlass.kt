@@ -31,11 +31,11 @@ fun DemoGlass() {
             Text("Octubre 2026", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
 
             TarjetaGlass {
-                Text("Meta: Moto", fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(Formato.moneda(2_318_400), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                BarraProgreso(fraccion = 0.58f, color = colores.acento, pista = colores.pista)
+                Text("Meta: Viaje", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(Formato.moneda(1_200_000), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                BarraProgreso(fraccion = 0.4f, color = colores.acento, pista = colores.pista)
                 Text(
-                    text = "Faltan ${Formato.moneda(1_681_600)}",
+                    text = "Faltan ${Formato.moneda(1_800_000)}",
                     color = colores.textoSuave,
                     fontSize = 12.sp,
                 )
