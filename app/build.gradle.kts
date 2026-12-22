@@ -13,17 +13,20 @@ android {
         applicationId = "com.cuentasclaras.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            // Optimización (R8) de TODA la app, librerías y código propio por igual.
+            // En la 1.1.0 solo se optimizaban las librerías (packageScope) y eso rompió
+            // el arranque (IllegalAccessError en una clase de Kotlin renombrada).
+            // Optimizar todo junto es la configuración estándar y deja el APK pequeño.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

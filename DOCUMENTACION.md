@@ -220,6 +220,10 @@ Ruta base del código: `app/src/main/java/com/cuentasclaras/app/`
    firma (`.jks`); guárdalo fuera del proyecto con sus contraseñas. Sin él no podrás publicar
    actualizaciones que se instalen encima de la versión anterior.
 3. Haz commit y push (el `.gitignore` ya evita subir `.jks`, `.apk` y `.idea/`).
+   **Antes de publicar, instala el APK release en un celular y ábrelo:** la versión release se
+   compila distinto a la de Android Studio. (La 1.1.0 se cerraba al abrir porque R8 optimizaba
+   solo las librerías; desde la 1.1.1 optimiza toda la app por igual, ver `app/build.gradle.kts`.)
+   Prueba también una instalación desde cero (desinstalando antes, con copia de seguridad).
 4. En GitHub: **Releases → Draft a new release**, etiqueta `vX.Y.Z`, adjunta el APK y publica.
 
 ## 7. Seguridad (auditoría diciembre 2026)

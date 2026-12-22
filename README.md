@@ -16,6 +16,11 @@ metas de ahorro y préstamos que le haces a otras personas. Diseño *glass* clar
 > Android puede mostrar un aviso porque la app no viene de Play Store. Es normal en apps
 > que se instalan desde GitHub.
 
+**¿El instalador se queda cargando?** Es Google Play Protect revisando la app la primera vez
+(pasa con cualquier app que no viene de Play Store). Espera uno o dos minutos. Si no avanza,
+cancela y busca "Cuentas Claras" en tus apps: normalmente ya quedó instalada. Si al abrir el
+APK otra vez dice "Actualizar", también significa que ya está instalada.
+
 ## Qué hace
 
 - **Inicio:** disponible del mes, cuánto llevas pagado, tu meta principal y el reparto del disponible
