@@ -30,6 +30,7 @@ import com.cuentasclaras.app.ui.components.BotonPrincipal
 import com.cuentasclaras.app.ui.components.Chip
 import com.cuentasclaras.app.ui.components.Encabezado
 import com.cuentasclaras.app.ui.components.EstadoVacio
+import com.cuentasclaras.app.ui.components.FilaValor
 import com.cuentasclaras.app.ui.components.TarjetaGlass
 import com.cuentasclaras.app.ui.theme.CuentasClarasTema
 import com.cuentasclaras.app.util.Formato

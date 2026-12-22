@@ -36,7 +36,8 @@ class CuentasRepositoryLocal(
                 try {
                     almacen.leer()
                 } catch (e: Exception) {
-                    Log.e(TAG, "No se pudieron leer los datos; se apartan y se empieza de nuevo", e)
+                    // Solo el tipo de error: el mensaje podría incluir parte de los datos.
+                    Log.e(TAG, "No se pudieron leer los datos (${e.javaClass.simpleName}); se apartan y se empieza de nuevo")
                     almacen.apartarDanado()
                     null
                 }
@@ -69,7 +70,7 @@ class CuentasRepositoryLocal(
             try {
                 almacen.guardar(datos)
             } catch (e: Exception) {
-                Log.e(TAG, "No se pudieron guardar los datos", e)
+                Log.e(TAG, "No se pudieron guardar los datos (${e.javaClass.simpleName})")
             }
         }
     }

@@ -35,10 +35,13 @@ import com.cuentasclaras.app.ui.components.BarraProgreso
 import com.cuentasclaras.app.ui.components.BotonIcono
 import com.cuentasclaras.app.ui.components.BotonSecundario
 import com.cuentasclaras.app.ui.components.Chip
+import com.cuentasclaras.app.ui.components.DatoResumen
 import com.cuentasclaras.app.ui.components.Encabezado
 import com.cuentasclaras.app.ui.components.EstadoVacio
 import com.cuentasclaras.app.ui.components.SelectorSegmentado
 import com.cuentasclaras.app.ui.components.TarjetaGlass
+import com.cuentasclaras.app.ui.components.TarjetaTip
+import com.cuentasclaras.app.ui.components.Tips
 import com.cuentasclaras.app.ui.theme.CuentasClarasTema
 import com.cuentasclaras.app.util.Formato
 
@@ -51,6 +54,7 @@ import com.cuentasclaras.app.util.Formato
 fun PrestamosScreen(
     datos: DatosApp,
     onAjustes: () -> Unit,
+    onTipVisto: (String) -> Unit,
     onAbrir: (Long) -> Unit,
     onAbonar: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -75,12 +79,24 @@ fun PrestamosScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (Tips.PRESTAMOS !in datos.ajustes.tipsVistos) {
+                TarjetaTip(
+                    titulo = "Lleva la cuenta de lo que te deben",
+                    puntos = listOf(
+                        "Registra cada préstamo con el botón + de abajo: a quién, cuánto, y si quieres, interés y cuotas.",
+                        "El interés se cobra una sola vez: si prestas 100.000 al 10 %, te deben devolver 110.000.",
+                        "Cada vez que te paguen, toca \"Abonar\": el saldo baja y ves cuántas cuotas van.",
+                        "Cuando te pagan todo, el préstamo pasa a \"Pagados\". Nada de esto cambia tus cuentas del mes.",
+                    ),
+                    onEntendido = { onTipVisto(Tips.PRESTAMOS) },
+                )
+            }
             TarjetaGlass {
                 Text("Te deben", color = colores.textoSuave, fontSize = 13.sp)
                 Text(Formato.moneda(calc.porCobrar(datos.prestamos)), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dato("Prestado (activos)", Formato.moneda(calc.prestadoActivo(datos.prestamos)), Modifier.weight(1f))
-                    Dato("Ya te pagaron", Formato.moneda(calc.cobrado(datos.prestamos)), Modifier.weight(1f))
+                    DatoResumen("Prestado (activos)", Formato.moneda(calc.prestadoActivo(datos.prestamos)), Modifier.weight(1f))
+                    DatoResumen("Ya te pagaron", Formato.moneda(calc.cobrado(datos.prestamos)), Modifier.weight(1f))
                 }
                 Text(
                     "Solo es un registro: no cambia tu disponible ni tu ahorro del mes.",
@@ -113,15 +129,6 @@ fun PrestamosScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun Dato(etiqueta: String, valor: String, modifier: Modifier = Modifier) {
-    val colores = CuentasClarasTema.colores
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(etiqueta, color = colores.textoSuave, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(valor, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
     }
 }
 

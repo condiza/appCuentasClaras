@@ -41,6 +41,8 @@ object SerializadorDatos {
             put("tema", d.ajustes.tema.name)
             put("bloqueo", d.ajustes.bloqueo)
             put("recordatorios", d.ajustes.recordatorios)
+            put("bienvenida", d.ajustes.bienvenidaVista)
+            put("tips", JSONArray().apply { d.ajustes.tipsVistos.forEach { put(it) } })
         })
         put("siguienteId", d.siguienteId)
         put("prestamos", JSONArray().apply { d.prestamos.forEach { put(prestamo(it)) } })
@@ -60,6 +62,9 @@ object SerializadorDatos {
                 tema = enumSeguro(ajustes?.optString("tema"), ModoTema.SISTEMA),
                 bloqueo = ajustes?.optBoolean("bloqueo", false) ?: false,
                 recordatorios = ajustes?.optBoolean("recordatorios", false) ?: false,
+                bienvenidaVista = ajustes?.optBoolean("bienvenida", false) ?: false,
+                tipsVistos = ajustes?.optJSONArray("tips")?.let { arr -> (0 until arr.length()).map { arr.getString(it) }.toSet() }
+                    ?: emptySet(),
             ),
             siguienteId = o.optLong("siguienteId", 1000),
             prestamos = o.optJSONArray("prestamos")?.let { arr -> lista(arr) { leerPrestamo(it) } } ?: emptyList(),

@@ -18,14 +18,16 @@ a otras personas.
 1. Conecta el celular por USB (depuración USB activa) y espera a que aparezca en la lista de
    dispositivos de Android Studio (arriba, donde ahora dice *No Devices*).
 2. Elige la configuración **app** y pulsa ▶ **Run**.
-3. La primera vez abre vacía (solo con el reparto 60/25/15) y una tarjeta de bienvenida que lleva a
-   Ajustes para poner el ingreso. Si la app ya tenía datos guardados, se conservan.
+3. La primera vez muestra una guía de bienvenida de 6 pasos (se puede saltar) y luego abre vacía
+   (solo con el reparto 60/25/15), con una tarjeta que lleva a Ajustes para poner el ingreso.
+   Cada pestaña muestra un consejo la primera vez, hasta que tocas "Entendido". Si la app ya tenía datos guardados, se conservan.
    Todo lo que cambies queda guardado y cifrado.
 
 ### Pruebas unitarias
 En el panel **Gradle** (elefante a la derecha) → `app › Tasks › other › testDebugUnitTest`
-(doble clic). Hoy pasan **42 de 42**:
-`CalculadoraPresupuestoTest`, `FormatoTest`, `GestorMesesTest`, `RepartoAhorroTest`, `PrestamosTest` y `ExampleUnitTest`.
+(doble clic). Hoy pasan **58 de 58**:
+`CalculadoraPresupuestoTest`, `FormatoTest`, `GestorMesesTest`, `RepartoAhorroTest`, `PrestamosTest`,
+`SeguridadTest` y `ExampleUnitTest`. Las pruebas usan `org.json` real (solo en pruebas; no va dentro de la app).
 
 ### Lista de cosas para probar a mano
 | Qué | Dónde | Qué deberías ver |
@@ -44,6 +46,8 @@ En el panel **Gradle** (elefante a la derecha) → `app › Tasks › other › 
 | Registrar abono | Préstamos → "Abonar" o el detalle → "Registrar abono" | Propone una cuota o todo el saldo; no deja abonar más de lo que falta |
 | Historial de abonos | Préstamos → tocar un préstamo | Condiciones, saldo, cuotas cubiertas y abonos (se pueden eliminar) |
 | Préstamos pagados | Préstamos → "Pagados" | Los préstamos saldados pasan a esta lista |
+| Guía de bienvenida | Primera vez, o Ajustes → "Cómo funciona la app" | 6 páginas deslizables (bienvenida, privacidad, el mes, metas, préstamos, cómo moverte) con Saltar / Atrás / Siguiente / ¡Empezar! |
+| Consejos por pestaña | Inicio, Gastos, Metas, Préstamos y Ajustes | Tarjeta con bombillo que desaparece con "Entendido"; Ajustes → "Volver a mostrar los consejos" los reactiva |
 | Abrir Ajustes | Engranaje arriba (izquierda en Inicio, derecha en las demás pestañas) | Pantalla de Ajustes con flecha para volver |
 | Cambiar ingreso / porcentajes | Ajustes | Los sliders deben sumar 100 para poder guardar |
 | Tema | Ajustes → Sistema / Claro / Oscuro | Cambia al instante |
@@ -99,8 +103,9 @@ Ruta base del código: `app/src/main/java/com/cuentasclaras/app/`
 ### `domain/` — reglas del negocio (Kotlin puro, sin Android, fácil de testear)
 | Archivo | Qué hace |
 |---|---|
-| `model/Modelos.kt` | Todas las clases de datos: `Gasto` (FIJO, CUOTAS, OCASIONAL; cuotas restantes; día de pago), `Destino` (Ahorro/Recreación/Imprevistos con %), `MetaAhorro` (objetivo, `parteAhorro` en centésimas de % —10000 = 100 %—, acumulado, ícono, color), `PARTE_TOTAL`, `Presupuesto` (vista de un mes), `RegistroMes` (foto de un mes cerrado), `Prestamo` (nombre, monto, `interes` en centésimas de %, cuotas opcionales, fecha y abonos) y `Abono` (fecha y monto), `Ajustes` (tema, bloqueo, recordatorios), `DatosApp` (todo lo que se guarda) y `EstadoMes` (CERRADO, ABIERTO, FUTURO, SIN_DATOS). |
+| `model/Modelos.kt` | Todas las clases de datos: `Gasto` (FIJO, CUOTAS, OCASIONAL; cuotas restantes; día de pago), `Destino` (Ahorro/Recreación/Imprevistos con %), `MetaAhorro` (objetivo, `parteAhorro` en centésimas de % —10000 = 100 %—, acumulado, ícono, color), `PARTE_TOTAL`, `Presupuesto` (vista de un mes), `RegistroMes` (foto de un mes cerrado), `Prestamo` (nombre, monto, `interes` en centésimas de %, cuotas opcionales, fecha y abonos) y `Abono` (fecha y monto), `Ajustes` (tema, bloqueo, recordatorios, `bienvenidaVista`, `tipsVistos`), `DatosApp` (todo lo que se guarda) y `EstadoMes` (CERRADO, ABIERTO, FUTURO, SIN_DATOS). |
 | `CalculadoraPresupuesto.kt` | Cálculos: total de gastos, disponible, pagado, pendiente, % pagado, monto de cada destino y del ahorro. Metas: `metasActivas`, `parteDeMeta` (100 % si es la única), `aporteDelMes` (su parte del ahorro sin pasarse de lo que falta), `parteDeMonto` (valor en pesos → %), `mesesRestantes`, `parteSinAsignar` y `ahorroLibre`. |
+| `ValidadorDatos.kt` | Revisa que unos datos tengan sentido antes de aceptarlos al restaurar: montos entre 0 y un billón, textos de hasta 100 caracteres, porcentajes que suman 100, días 1–31, cuotas e interés en rango, ids sin repetir dentro de cada lista y límite de registros. |
 | `CalculadoraPrestamos.kt` | Cálculos de préstamos: interés en pesos, total a devolver, abonado, saldo, si está pagado, % pagado, valor de cuota (redondeado hacia arriba), cuotas cubiertas y totales (prestado activo, por cobrar, cobrado). |
 | `GestorPrestamos.kt` | Operaciones puras sobre préstamos: guardar (al editar conserva los abonos), eliminar, registrar abono (nunca más que el saldo) y eliminar abono. |
 | `RepartoAhorro.kt` | Reglas para repartir el ahorro entre metas: `ajustar` (pone el % de una meta y, si el total pasa de 100 %, baja las demás en proporción) y `conNuevaMeta` (sugiere partes iguales al crear una meta). |
@@ -116,7 +121,7 @@ Ruta base del código: `app/src/main/java/com/cuentasclaras/app/`
 | `repository/CuentasRepository.kt` | Interfaz: `datos` (flujo observable), `cargar()`, `actualizar(cambio)`, `reemplazar(datos)`. |
 | `repository/CuentasRepositoryLocal.kt` | Implementación: usa un `Mutex` para que dos cambios no se pisen, trabaja en hilo de IO y siembra los datos iniciales si no hay archivo. |
 | `exportar/ExportadorCsv.kt` | Genera el CSV (separador `;` y BOM UTF-8 para que Excel en español lo abra bien): por cada mes, sus gastos con estado y el resumen (pagado, pendiente, disponible, destinos, aportes), al final la tabla de metas y, si hay, la de préstamos. |
-| `exportar/CopiaSeguridad.kt` | Crea y abre copias `.ccbk`: la contraseña se convierte en llave con PBKDF2 (120.000 iteraciones) y el contenido se cifra con AES-GCM. Distingue contraseña incorrecta de archivo inválido. |
+| `exportar/CopiaSeguridad.kt` | Crea y abre copias `.ccbk`: la contraseña se convierte en llave con PBKDF2-HMAC-SHA256 (600.000 iteraciones, formato `CCBK2`; sigue abriendo las `CCBK1` de la 1.0.0 con 120.000) y el contenido se cifra con AES-256-GCM (la cabecera va autenticada). Rechaza archivos de más de 5 MB y datos que no pasen `ValidadorDatos`. Distingue contraseña incorrecta de archivo inválido. |
 
 ### `di/`
 | Archivo | Qué hace |
@@ -155,13 +160,15 @@ Ruta base del código: `app/src/main/java/com/cuentasclaras/app/`
 | `metas/FormularioMetaScreen.kt` | Crear/editar meta: nombre, objetivo, lo ya ahorrado (al crear; al editar se muestra el "Ahorro acumulado" sin poder cambiarlo), "Aporte de cada mes" (única meta → todo el ahorro, sin elegir; varias → editor de reparto), ícono y color, vista previa con plazo, eliminar. |
 | `metas/EditorReparto.kt` | Editor reutilizable: por cada meta una barra de % y un campo de valor en pesos que se convierte a %; muestra cuánto queda sin asignar. |
 | `prestamos/PrestamosScreen.kt` | Pestaña Préstamos: cuánto te deben, prestado activo, lo ya cobrado, filtro Por cobrar / Pagados y una tarjeta por préstamo con barra de progreso y botón "Abonar". |
-| `prestamos/FormularioPrestamoScreen.kt` | Crear/editar préstamo: a quién, monto, interés %, cuotas; muestra lo que deben devolver, el interés en pesos y el valor de la cuota; eliminar. También define `FilaValor`. |
+| `prestamos/FormularioPrestamoScreen.kt` | Crear/editar préstamo: a quién, monto, interés %, cuotas; muestra lo que deben devolver, el interés en pesos y el valor de la cuota; eliminar. |
 | `prestamos/DetallePrestamoScreen.kt` | Detalle: saldo, condiciones, cuotas cubiertas, historial de abonos (con eliminar) y botón "Registrar abono". |
 | `prestamos/HojasPrestamo.kt` | Hoja para registrar un abono (botones "Una cuota" y "Todo el saldo") y diálogos para eliminar préstamo o abono. |
 | `metas/RepartirAhorroScreen.kt` | Pantalla para repartir el ahorro entre todas las metas activas a la vez. |
-| `ajustes/AjustesScreen.kt` | (Se abre con el engranaje: a la izquierda en Inicio, a la derecha en Gastos, Metas y Préstamos; tiene flecha para volver.) Ingreso mensual, porcentajes (sliders de 5 en 5, deben sumar 100), tema, bloqueo, recordatorios, exportar CSV, crear/restaurar copia y la versión. |
+| `bienvenida/BienvenidaScreen.kt` | Guía de bienvenida: 6 páginas en un `HorizontalPager` con indicador de paso, puntos animados, Saltar, Atrás/Siguiente y "¡Empezar!". Sale la primera vez y desde Ajustes. |
+| `components/TarjetaTip.kt` | `TarjetaTip` (consejo con bombillo y botón "Entendido") y `Tips` (ids de cada pestaña). |
+| `ajustes/AjustesScreen.kt` | (Se abre con el engranaje: a la izquierda en Inicio, a la derecha en Gastos, Metas y Préstamos; tiene flecha para volver. Incluye la sección Ayuda: "Cómo funciona la app" y "Volver a mostrar los consejos".) Ingreso mensual, porcentajes (sliders de 5 en 5, deben sumar 100), tema, bloqueo, recordatorios, exportar CSV, crear/restaurar copia y la versión. |
 | `hojas/Hojas.kt` | Todas las ventanas emergentes: opciones de gasto, confirmar eliminar gasto/meta, confirmar cerrar mes, selector de mes (año + 12 meses con estado), explicación del permiso de notificaciones, crear copia (con medidor de contraseña) y restaurar copia. |
-| `components/Componentes.kt` | Piezas reutilizables: `Encabezado` (título, subtítulo, botón volver o `accionIzquierda`, y `accion` a la derecha), `BotonIcono`, `BotonPrincipal`, `BotonSecundario`, `FilaAccion`, `CampoTexto`, `CampoDinero` (pone los puntos de miles mientras escribes; ambos admiten `soloLectura`), `SelectorSegmentado`, `FilaInterruptor`, `Chip`, `PuntoCheck`, `LogoApp`, `EstadoVacio`, `Aviso`, `HojaInferior`, `DialogoConfirmacion`. |
+| `components/Encabezado.kt`, `Botones.kt`, `Campos.kt`, `Basicos.kt`, `Dialogos.kt` | Piezas reutilizables, separadas por tema (antes todo estaba en `Componentes.kt`). `Basicos.kt` incluye `DatoResumen` y `FilaValor`, compartidos por varias pantallas. `Encabezado` (título, subtítulo, botón volver o `accionIzquierda`, y `accion` a la derecha), `BotonIcono`, `BotonPrincipal`, `BotonSecundario`, `FilaAccion`, `CampoTexto`, `CampoDinero` (pone los puntos de miles mientras escribes; ambos admiten `soloLectura`), `SelectorSegmentado`, `FilaInterruptor`, `Chip`, `PuntoCheck`, `LogoApp`, `EstadoVacio`, `Aviso`, `HojaInferior`, `DialogoConfirmacion`. |
 | `components/Glass.kt` | *(tuyo, de las lecciones)* `FondoGlass`, `TarjetaGlass`, `BarraProgreso`. |
 | `components/DemoGlass.kt` | *(tuyo)* Demo/preview de las lecciones. No se usa en la app; puedes borrarlo. |
 | `theme/Color.kt` | Paleta glass clara y oscura (`ColoresGlass`): fondos, tarjetas, textos, acento, alertas, peligro, colores de metas… |
@@ -172,7 +179,7 @@ Ruta base del código: `app/src/main/java/com/cuentasclaras/app/`
 ### Recursos (`app/src/main/res/`)
 | Archivo | Qué hace |
 |---|---|
-| `drawable/ic_*.xml` | Íconos vectoriales: pestañas (incluye `ic_prestamos`), acciones (agregar, editar, eliminar, check, atrás, chevrones, calendario, candado, campana, descargar, restaurar, bandera, alerta), íconos de metas (moto, viaje, casa, tecnología, estudio, regalo) y el de la notificación. |
+| `drawable/ic_*.xml` | Íconos vectoriales: pestañas (incluye `ic_prestamos`), `ic_idea` (consejos), acciones (agregar, editar, eliminar, check, atrás, chevrones, calendario, candado, campana, descargar, restaurar, bandera, alerta), íconos de metas (moto, viaje, casa, tecnología, estudio, regalo) y el de la notificación. |
 | `drawable/ic_cc_*.xml` | Logo de Cuentas Claras: fondo, logo a color, versión monocromática (íconos temáticos de Android 13) y versión para usar dentro de la app. |
 | `mipmap-anydpi/ic_launcher*.xml` | Ícono adaptable de la app (normal y redondo) con capa monocromática. |
 | `values/themes.xml` | Tema base de la Activity (color de fondo mientras carga, para que no haya flash blanco). |
@@ -186,6 +193,7 @@ Ruta base del código: `app/src/main/java/com/cuentasclaras/app/`
 |---|---|
 | `CalculadoraPresupuestoTest.kt` | *(tuyo)* Cálculos del presupuesto. |
 | `FormatoTest.kt` | *(tuyo)* Formatos de moneda y fechas. |
+| `SeguridadTest.kt` | Pruebas de vulneración: copia que se restaura igual, contraseña incorrecta, sin texto plano dentro de la copia, sal/IV aleatorios, un byte alterado, cabecera degradada a CCBK1, archivo basura/vacío/gigante, contraseña corta, copia con datos imposibles, compatibilidad con copias 1.0.0, validador y bloqueo de fórmulas en el CSV. |
 | `PrestamosTest.kt` | Interés del 10 % → 110.000, interés con decimales, cuotas redondeadas, abonos y cuotas cubiertas, tope de abono, eliminar abono, editar conserva abonos, préstamos no tocan el presupuesto, totales y lectura del % escrito. |
 | `RepartoAhorroTest.kt` | Única meta recibe todo, reparto 75/25, % sin asignar, aporte que sube al terminar una cuota y baja con un gasto nuevo, tope en lo que falta, ajuste proporcional, sugerencia 50/50 y valor → %. |
 | `GestorMesesTest.kt` | Marcar pago, aportes que suman, ids de gastos nuevos, eliminar gasto quita su pago, cerrar mes (foto + mes siguiente), cuotas y ocasionales al cerrar, recordatorio de hoy, día 31 en mes corto. |
@@ -213,3 +221,25 @@ Ruta base del código: `app/src/main/java/com/cuentasclaras/app/`
    actualizaciones que se instalen encima de la versión anterior.
 3. Haz commit y push (el `.gitignore` ya evita subir `.jks`, `.apk` y `.idea/`).
 4. En GitHub: **Releases → Draft a new release**, etiqueta `vX.Y.Z`, adjunta el APK y publica.
+
+## 7. Seguridad (auditoría diciembre 2026)
+| Riesgo | Protección |
+|---|---|
+| Robar el archivo de datos | `cuentas.dat` cifrado con AES-256-GCM; la llave vive en el Android Keystore y no se puede extraer. |
+| Copias en la nube / transferencia a otro teléfono | `allowBackup=false` y `data_extraction_rules` excluyen **todo** (no solo `cuentas.dat`). |
+| Adivinar la contraseña de una copia | PBKDF2 600.000 vueltas + mínimo 8 caracteres y medidor de fuerza. |
+| Modificar una copia o bajarle la seguridad | GCM autentica datos y cabecera: cualquier cambio se detecta. |
+| Copia maliciosa (archivo enorme o datos absurdos) | Tope de 5 MB al leer y `ValidadorDatos` antes de reemplazar nada. |
+| Fórmulas en el CSV ("CSV injection") | Celdas que empiezan con `= + - @` llevan un apóstrofo: Excel las trata como texto. |
+| Ver montos en la pantalla bloqueada | Notificaciones `VISIBILITY_PRIVATE` con versión pública sin nombres ni montos. |
+| Capturas / vista en apps recientes | `FLAG_SECURE` cuando el bloqueo está activo. |
+| Apps superpuestas que engañan toques (tapjacking) | `filterTouchesWhenObscured` en la ventana. |
+| Otra app haciéndose pasar por esta (task hijacking) | `taskAffinity=""` y `launchMode="singleTask"`. |
+| Desbloqueo con biometría débil (foto) | `BIOMETRIC_STRONG` o PIN/patrón del teléfono. |
+| Datos en los logs | Los errores solo registran el tipo de excepción, nunca el mensaje (podría traer datos). |
+| Componentes expuestos | Solo la pantalla principal y el receptor de arranque (valida la acción `BOOT_COMPLETED`). Sin permiso de internet. |
+
+Riesgos que quedan (aceptados):
+- El bloqueo con huella protege la interfaz; la llave del Keystore no exige huella para que los recordatorios funcionen con el teléfono bloqueado. En un teléfono con root, un atacante con control total podría usar la llave como si fuera la app.
+- El CSV exportado no va cifrado (por eso Ajustes avisa "guárdalo en un lugar seguro").
+- El código de la app no se ofusca (no contiene secretos).

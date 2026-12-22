@@ -8,7 +8,7 @@ metas de ahorro y préstamos que le haces a otras personas. Diseño *glass* clar
 
 ## Descargar
 
-1. Entra a [Releases](../../releases) y descarga `CuentasClaras-v1.0.0.apk`.
+1. Entra a [Releases](../../releases) y descarga el APK de la versión más reciente (`CuentasClaras-vX.Y.Z.apk`).
 2. Ábrelo en tu celular. Si Android lo pide, permite "Instalar apps de fuentes desconocidas"
    para tu navegador o administrador de archivos.
 3. Requiere **Android 8.0 o superior**.
@@ -27,6 +27,7 @@ metas de ahorro y préstamos que le haces a otras personas. Diseño *glass* clar
 - **Préstamos:** registra lo que prestas, con interés opcional (100.000 al 10 % → devuelven 110.000),
   cuotas opcionales y abonos libres. Es solo un registro: no cambia tus cuentas del mes.
 - **Meses:** cierra el mes para guardar su historial; las cuotas se descuentan solas.
+- **Guía de bienvenida** la primera vez y consejos en cada pestaña (se pueden repetir desde Ajustes).
 - **Extras:** bloqueo con huella o PIN, recordatorios de pago, exportar a CSV (Excel) y copias de
   seguridad cifradas con contraseña.
 

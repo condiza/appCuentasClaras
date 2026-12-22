@@ -62,6 +62,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Ignora toques cuando otra app dibuja algo encima (evita que una app
+        // maliciosa engañe al usuario para tocar botones sin verlos: "tapjacking").
+        window.decorView.filterTouchesWhenObscured = true
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
 
         // Pide la huella cuando la app está bloqueada Y está al frente (RESUMED).

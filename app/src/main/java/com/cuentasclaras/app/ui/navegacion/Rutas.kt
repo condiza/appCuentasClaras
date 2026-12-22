@@ -24,6 +24,9 @@ sealed interface Ruta {
     /** Ajustes: se abre con el engranaje del encabezado. */
     data object Ajustes : Ruta
 
+    /** "Cómo funciona la app": las pantallas de bienvenida, abiertas desde Ajustes. */
+    data object Bienvenida : Ruta
+
     /** Repartir el ahorro del mes entre varias metas. */
     data object RepartirAhorro : Ruta
 

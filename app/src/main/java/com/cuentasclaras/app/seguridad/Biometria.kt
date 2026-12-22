@@ -58,7 +58,9 @@ object Biometria {
 
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> builder.setAllowedAuthenticators(
-                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                // STRONG: solo huellas/rostros seguros (no el desbloqueo facial con foto).
+                // Si el teléfono no tiene, siempre queda el PIN/patrón.
+                BiometricManager.Authenticators.BIOMETRIC_STRONG or
                     BiometricManager.Authenticators.DEVICE_CREDENTIAL,
             )
             Build.VERSION.SDK_INT == Build.VERSION_CODES.Q -> {

@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Los datos están cifrados con una clave que solo existe en este teléfono,
-    así que no sirve copiarlos a otro: se excluyen de la nube y de la
-    transferencia entre teléfonos. Para pasarlos usa "Crear copia de seguridad".
+    Nada de la app sale del teléfono por copia en la nube ni por transferencia
+    a otro teléfono: los datos están cifrados con una clave que solo existe en
+    este celular, y además así no se copian archivos temporales o dañados.
+    Para pasar tus datos usa "Crear copia de seguridad" (cifrada con tu contraseña).
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="file" path="cuentas.dat" />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="file" path="cuentas.dat" />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </device-transfer>
 </data-extraction-rules>

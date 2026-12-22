@@ -49,6 +49,8 @@ import com.cuentasclaras.app.ui.components.Encabezado
 import com.cuentasclaras.app.ui.components.FondoGlass
 import com.cuentasclaras.app.ui.components.PuntoCheck
 import com.cuentasclaras.app.ui.components.TarjetaGlass
+import com.cuentasclaras.app.ui.components.TarjetaTip
+import com.cuentasclaras.app.ui.components.Tips
 import com.cuentasclaras.app.ui.recurso
 import com.cuentasclaras.app.ui.textoMesesRestantes
 import com.cuentasclaras.app.ui.theme.ColoresGlass
@@ -71,6 +73,7 @@ fun InicioScreen(
     onVolverAlMesAbierto: () -> Unit,
     onVerGastos: () -> Unit,
     onAjustes: () -> Unit,
+    onTipVisto: (String) -> Unit,
     modifier: Modifier = Modifier,
     hoy: YearMonth = YearMonth.now(),
 ) {
@@ -128,6 +131,18 @@ fun InicioScreen(
                     )
                     BotonPrincipal("Poner mi ingreso", onAjustes, modifier = Modifier.fillMaxWidth())
                 }
+            }
+            // El tip sale cuando ya hay ingreso, para no amontonarse con la bienvenida.
+            if (!estado.cerrado && datos.ingreso > 0L && Tips.INICIO !in datos.ajustes.tipsVistos) {
+                TarjetaTip(
+                    titulo = "Cómo leer tu mes",
+                    puntos = listOf(
+                        "La tarjeta grande muestra lo que te queda disponible: tu ingreso menos tus gastos.",
+                        "Cuando pagues algo, tócalo en \"Pagos del mes\" para marcarlo y ver cuánto te falta.",
+                        "El calendario de arriba te deja ver meses anteriores y cerrar el mes cuando termine.",
+                    ),
+                    onEntendido = { onTipVisto(Tips.INICIO) },
+                )
             }
             TarjetaResumen(estado)
             estado.meta?.let { TarjetaMeta(it) }
@@ -395,6 +410,7 @@ private fun InicioPreview() {
                 onVolverAlMesAbierto = {},
                 onVerGastos = {},
                 onAjustes = {},
+                onTipVisto = {},
                 hoy = mes,
             )
         }

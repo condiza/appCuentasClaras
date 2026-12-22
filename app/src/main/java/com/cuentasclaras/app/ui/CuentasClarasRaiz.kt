@@ -28,6 +28,7 @@ import com.cuentasclaras.app.domain.model.DatosApp
 import com.cuentasclaras.app.recordatorios.Recordatorios
 import com.cuentasclaras.app.seguridad.Biometria
 import com.cuentasclaras.app.ui.ajustes.AjustesScreen
+import com.cuentasclaras.app.ui.bienvenida.BienvenidaScreen
 import com.cuentasclaras.app.ui.components.BotonPrincipal
 import com.cuentasclaras.app.ui.components.FondoGlass
 import com.cuentasclaras.app.ui.components.LogoApp
@@ -103,6 +104,12 @@ fun CuentasClarasRaiz(
         if (hoja != null) vm.cerrarHoja() else vm.atras()
     }
 
+    // Primera vez que se abre la app: guía de bienvenida a pantalla completa.
+    if (!datos.ajustes.bienvenidaVista) {
+        FondoGlass { BienvenidaScreen(onTerminar = vm::terminarBienvenida) }
+        return
+    }
+
     FondoGlass {
         Column(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -117,22 +124,26 @@ fun CuentasClarasRaiz(
                             onVolverAlMesAbierto = vm::volverAlMesAbierto,
                             onVerGastos = { vm.irA(Seccion.GASTOS) },
                             onAjustes = { vm.abrir(Ruta.Ajustes) },
+                            onTipVisto = vm::marcarTipVisto,
                         )
                         Seccion.GASTOS -> GastosScreen(
                             datos = datos,
                             onAjustes = { vm.abrir(Ruta.Ajustes) },
+                            onTipVisto = vm::marcarTipVisto,
                             onOpciones = { vm.mostrarHoja(Hoja.OpcionesGasto(it)) },
                         )
                         Seccion.METAS -> MetasScreen(
                             datos = datos,
                             onAlternarAporte = vm::alternarAporte,
                             onAjustes = { vm.abrir(Ruta.Ajustes) },
+                            onTipVisto = vm::marcarTipVisto,
                             onEditar = { vm.abrir(Ruta.FormularioMeta(it)) },
                             onRepartir = { vm.abrir(Ruta.RepartirAhorro) },
                         )
                         Seccion.PRESTAMOS -> PrestamosScreen(
                             datos = datos,
                             onAjustes = { vm.abrir(Ruta.Ajustes) },
+                            onTipVisto = vm::marcarTipVisto,
                             onAbrir = { vm.abrir(Ruta.DetallePrestamo(it)) },
                             onAbonar = { vm.mostrarHoja(Hoja.RegistrarAbono(it)) },
                         )
@@ -162,7 +173,11 @@ fun CuentasClarasRaiz(
                         onRestaurarCopia = { vm.abrirPantallaExterna(); lanzadorRestaurar.launch(arrayOf("*/*")) },
                         versionApp = versionApp,
                         onAtras = vm::atras,
+                        onComoFunciona = { vm.abrir(Ruta.Bienvenida) },
+                        onReiniciarTips = vm::reiniciarTips,
+                        onTipVisto = vm::marcarTipVisto,
                     )
+                    Ruta.Bienvenida -> BienvenidaScreen(onTerminar = vm::terminarBienvenida)
                     is Ruta.FormularioGasto -> FormularioGastoScreen(
                         datos = datos,
                         gastoId = ruta.gastoId,

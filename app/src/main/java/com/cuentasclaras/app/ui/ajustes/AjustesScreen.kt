@@ -1,5 +1,6 @@
 package com.cuentasclaras.app.ui.ajustes
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +43,8 @@ import com.cuentasclaras.app.ui.components.FilaAccion
 import com.cuentasclaras.app.ui.components.FilaInterruptor
 import com.cuentasclaras.app.ui.components.SelectorSegmentado
 import com.cuentasclaras.app.ui.components.TarjetaGlass
+import com.cuentasclaras.app.ui.components.TarjetaTip
+import com.cuentasclaras.app.ui.components.Tips
 import com.cuentasclaras.app.ui.inicio.colorDestino
 import com.cuentasclaras.app.ui.theme.CuentasClarasTema
 import com.cuentasclaras.app.util.Formato
@@ -64,6 +66,9 @@ fun AjustesScreen(
     onRestaurarCopia: () -> Unit,
     versionApp: String,
     onAtras: () -> Unit,
+    onComoFunciona: () -> Unit,
+    onReiniciarTips: () -> Unit,
+    onTipVisto: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colores = CuentasClarasTema.colores
@@ -86,6 +91,18 @@ fun AjustesScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (Tips.AJUSTES !in datos.ajustes.tipsVistos) {
+                TarjetaTip(
+                    titulo = "Lo más importante de Ajustes",
+                    puntos = listOf(
+                        "Pon aquí tu ingreso mensual: es la base de todos los cálculos.",
+                        "Crea una copia de seguridad de vez en cuando. Si cambias de celular o desinstalas la app, es la única forma de recuperar tus datos.",
+                        "Si quieres más privacidad, activa el bloqueo con huella.",
+                    ),
+                    onEntendido = { onTipVisto(Tips.AJUSTES) },
+                )
+            }
+
             // ---- Ingreso ----
             TarjetaGlass {
                 CampoDinero(digitos = ingreso, onCambio = { ingreso = it }, etiqueta = "Ingreso mensual")
@@ -188,7 +205,7 @@ fun AjustesScreen(
                 FilaAccion(
                     icono = R.drawable.ic_descargar,
                     titulo = "Exportar a Excel",
-                    detalle = "Archivo CSV con todos tus meses",
+                    detalle = "CSV sin cifrar: guárdalo en un lugar seguro",
                     onClick = onExportar,
                     mostrarFlecha = true,
                 )
@@ -205,6 +222,23 @@ fun AjustesScreen(
                     detalle = "Reemplaza los datos actuales",
                     onClick = onRestaurarCopia,
                     mostrarFlecha = true,
+                )
+            }
+
+            // ---- Ayuda ----
+            TarjetaGlass(contentPadding = PaddingValues(8.dp), espacio = 0.dp) {
+                FilaAccion(
+                    icono = R.drawable.ic_idea,
+                    titulo = "Cómo funciona la app",
+                    detalle = "Vuelve a ver la guía de bienvenida",
+                    onClick = onComoFunciona,
+                    mostrarFlecha = true,
+                )
+                FilaAccion(
+                    icono = R.drawable.ic_restaurar,
+                    titulo = "Volver a mostrar los consejos",
+                    detalle = "Reaparecen en cada pestaña hasta que toques \"Entendido\"",
+                    onClick = onReiniciarTips,
                 )
             }
 

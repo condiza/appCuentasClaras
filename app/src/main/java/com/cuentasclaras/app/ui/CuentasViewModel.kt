@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.cuentasclaras.app.CuentasClarasApp
 import com.cuentasclaras.app.data.exportar.ContrasenaIncorrectaException
+import com.cuentasclaras.app.data.exportar.CopiaInvalidaException
 import com.cuentasclaras.app.data.exportar.CopiaSeguridad
 import com.cuentasclaras.app.data.exportar.ExportadorCsv
 import com.cuentasclaras.app.data.repository.CuentasRepository
@@ -250,6 +251,26 @@ class CuentasViewModel(
         }
     }
 
+    // ------------------------------------------------------------ Ayuda
+
+    /** Cierra la bienvenida de la primera vez (o la que se abrió desde Ajustes). */
+    fun terminarBienvenida() {
+        val primeraVez = datos.value?.ajustes?.bienvenidaVista == false
+        cambiar { d -> GestorMeses.cambiarAjustes(d) { it.copy(bienvenidaVista = true) } }
+        if (!primeraVez) atras()
+    }
+
+    /** El usuario cerró un tip con "Entendido": no vuelve a salir. */
+    fun marcarTipVisto(id: String) {
+        cambiar { d -> GestorMeses.cambiarAjustes(d) { it.copy(tipsVistos = it.tipsVistos + id) } }
+    }
+
+    /** Vuelve a mostrar los tips de todas las pestañas. */
+    fun reiniciarTips() {
+        cambiar { d -> GestorMeses.cambiarAjustes(d) { it.copy(tipsVistos = emptySet()) } }
+        aviso("Los consejos volverán a aparecer en cada pestaña")
+    }
+
     // ------------------------------------------------------------ Bloqueo
 
     fun desbloquear() {
@@ -334,7 +355,7 @@ class CuentasViewModel(
         viewModelScope.launch {
             try {
                 val nuevos = withContext(Dispatchers.IO) {
-                    val bytes = app.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    val bytes = app.contentResolver.openInputStream(uri)?.use { leerConTope(it, CopiaSeguridad.TAMANO_MAXIMO) }
                         ?: error("No se pudo abrir el archivo")
                     CopiaSeguridad.restaurar(bytes, contrasena)
                 }
@@ -368,6 +389,19 @@ class CuentasViewModel(
 
     private fun cambiar(cambio: (DatosApp) -> DatosApp) {
         viewModelScope.launch { repositorio.actualizar(cambio) }
+    }
+
+    /** Lee un archivo sin pasar de [tope] bytes (un archivo gigante no llena la memoria). */
+    private fun leerConTope(entrada: java.io.InputStream, tope: Int): ByteArray {
+        val salida = java.io.ByteArrayOutputStream()
+        val bufer = ByteArray(8 * 1024)
+        while (true) {
+            val leidos = entrada.read(bufer)
+            if (leidos < 0) break
+            if (salida.size() + leidos > tope) throw CopiaInvalidaException()
+            salida.write(bufer, 0, leidos)
+        }
+        return salida.toByteArray()
     }
 
     private fun escribir(uri: Uri, bytes: ByteArray) {

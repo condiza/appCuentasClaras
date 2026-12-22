@@ -116,6 +116,10 @@ data class Ajustes(
     val tema: ModoTema = ModoTema.SISTEMA,
     val bloqueo: Boolean = false,
     val recordatorios: Boolean = false,
+    /** true cuando ya se vieron las pantallas de bienvenida. */
+    val bienvenidaVista: Boolean = false,
+    /** Tips de cada pestaña que ya se cerraron con "Entendido". */
+    val tipsVistos: Set<String> = emptySet(),
 )
 
 /** Todos los datos de la app. Es lo que se guarda cifrado en el teléfono. */

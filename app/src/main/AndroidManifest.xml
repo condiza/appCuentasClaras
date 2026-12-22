@@ -21,10 +21,16 @@
         android:theme="@style/Theme.CuentasClaras"
         tools:targetApi="31">
 
+        <!--
+            taskAffinity vacío + singleTask: ninguna otra app puede meterse en la
+            misma "tarea" para hacerse pasar por Cuentas Claras (task hijacking).
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
             android:theme="@style/Theme.CuentasClaras"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

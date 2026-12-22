@@ -40,13 +40,17 @@ import com.cuentasclaras.app.domain.CalculadoraPresupuesto
 import com.cuentasclaras.app.domain.GestorMeses
 import com.cuentasclaras.app.domain.model.DatosApp
 import com.cuentasclaras.app.domain.model.MetaAhorro
+import com.cuentasclaras.app.domain.model.TipoDestino
 import com.cuentasclaras.app.ui.components.Aviso
 import com.cuentasclaras.app.ui.components.BotonIcono
 import com.cuentasclaras.app.ui.components.BotonSecundario
+import com.cuentasclaras.app.ui.components.DatoResumen
 import com.cuentasclaras.app.ui.components.Encabezado
 import com.cuentasclaras.app.ui.components.EstadoVacio
 import com.cuentasclaras.app.ui.components.PuntoCheck
 import com.cuentasclaras.app.ui.components.TarjetaGlass
+import com.cuentasclaras.app.ui.components.TarjetaTip
+import com.cuentasclaras.app.ui.components.Tips
 import com.cuentasclaras.app.ui.recurso
 import com.cuentasclaras.app.ui.textoMesesRestantes
 import com.cuentasclaras.app.ui.theme.CuentasClarasTema
@@ -62,6 +66,7 @@ fun MetasScreen(
     datos: DatosApp,
     onAlternarAporte: (Long) -> Unit,
     onAjustes: () -> Unit,
+    onTipVisto: (String) -> Unit,
     onEditar: (Long) -> Unit,
     onRepartir: () -> Unit,
     modifier: Modifier = Modifier,
@@ -87,12 +92,25 @@ fun MetasScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (Tips.METAS !in datos.ajustes.tipsVistos) {
+                val porcentajeAhorro = datos.distribucion.filter { it.tipo == TipoDestino.AHORRO }.sumOf { it.porcentaje }
+                TarjetaTip(
+                    titulo = "Cómo funciona tu ahorro",
+                    puntos = listOf(
+                        "Cada mes, el $porcentajeAhorro % de lo que te queda disponible es tu ahorro (puedes cambiarlo en Ajustes).",
+                        "Con una sola meta, todo ese ahorro va a ella. Con varias, usa \"Repartir ahorro entre metas\" para decidir cuánto va a cada una.",
+                        "Cuando guardes la plata de verdad, toca \"Marcar aporte\" en la meta y se suma a lo ahorrado.",
+                        "Para crear una meta, usa el botón + de abajo.",
+                    ),
+                    onEntendido = { onTipVisto(Tips.METAS) },
+                )
+            }
             TarjetaGlass {
                 Text("Ahorro de ${Formato.nombreMes(datos.mesAbierto)}", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dato("Para ahorrar", Formato.moneda(ahorro), Modifier.weight(1f))
-                    Dato("En metas", Formato.moneda(planeado), Modifier.weight(1f))
-                    Dato("Libre", Formato.moneda(ahorro - planeado), Modifier.weight(1f))
+                    DatoResumen("Para ahorrar", Formato.moneda(ahorro), Modifier.weight(1f))
+                    DatoResumen("En metas", Formato.moneda(planeado), Modifier.weight(1f))
+                    DatoResumen("Libre", Formato.moneda(ahorro - planeado), Modifier.weight(1f))
                 }
                 if (activas >= 2) {
                     if (sinAsignar > 0) {
@@ -137,15 +155,6 @@ fun MetasScreen(
 }
 
 @Composable
-private fun Dato(etiqueta: String, valor: String, modifier: Modifier = Modifier) {
-    val colores = CuentasClarasTema.colores
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(etiqueta, color = colores.textoSuave, fontSize = 11.sp, maxLines = 1)
-        Text(valor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
 private fun TarjetaMeta(
     meta: MetaAhorro,
     aporteMes: Long,
@@ -183,9 +192,9 @@ private fun TarjetaMeta(
             BotonIcono(R.drawable.ic_editar, "Editar meta ${meta.nombre}", onEditar)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Dato("Falta", Formato.moneda(CalculadoraPresupuesto.faltaMeta(meta)), Modifier.weight(1f))
-            Dato("Aporte (${Formato.parte(parte)})", Formato.moneda(aporteMes), Modifier.weight(1f))
-            Dato("Plazo", textoMesesRestantes(mesesRestantes), Modifier.weight(1f))
+            DatoResumen("Falta", Formato.moneda(CalculadoraPresupuesto.faltaMeta(meta)), Modifier.weight(1f))
+            DatoResumen("Aporte (${Formato.parte(parte)})", Formato.moneda(aporteMes), Modifier.weight(1f))
+            DatoResumen("Plazo", textoMesesRestantes(mesesRestantes), Modifier.weight(1f))
         }
         if (!cumplida || aporteMarcado) {
             Row(

@@ -63,11 +63,19 @@ object Recordatorios {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        // Con el teléfono bloqueado solo se ve esta versión, sin nombres ni montos.
+        val versionPublica = Notification.Builder(context, CANAL)
+            .setSmallIcon(R.drawable.ic_notificacion)
+            .setContentTitle("Cuentas Claras")
+            .setContentText("Tienes pagos para hoy")
+            .build()
         val notificacion = Notification.Builder(context, CANAL)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(titulo)
             .setContentText(detalle.lineSequence().first())
             .setStyle(Notification.BigTextStyle().bigText(detalle))
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setPublicVersion(versionPublica)
             .setContentIntent(abrirApp)
             .setAutoCancel(true)
             .build()

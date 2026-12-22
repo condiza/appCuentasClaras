@@ -76,11 +76,20 @@ object ExportadorCsv {
         return sb.toString()
     }
 
-    /** Pone comillas si el texto tiene ";" o comillas, como pide el formato CSV. */
-    private fun celda(texto: String): String =
-        if (texto.contains(';') || texto.contains('"') || texto.contains('\n')) {
-            "\"" + texto.replace("\"", "\"\"") + "\""
+    /**
+     * Prepara un texto escrito por el usuario para una celda del CSV:
+     * 1. Si empieza con = + - @ (o tabulación/retorno), Excel lo tomaría como fórmula
+     *    ("inyección de fórmulas"): se le antepone un apóstrofo para que sea solo texto.
+     * 2. Pone comillas si tiene ";", comillas o saltos de línea, como pide el formato CSV.
+     */
+    internal fun celda(texto: String): String {
+        val seguro = if (texto.isNotEmpty() && texto[0] in INICIOS_PELIGROSOS) "'$texto" else texto
+        return if (seguro.any { it == ';' || it == '"' || it == '\n' || it == '\r' }) {
+            "\"" + seguro.replace("\"", "\"\"") + "\""
         } else {
-            texto
+            seguro
         }
+    }
+
+    private val INICIOS_PELIGROSOS = charArrayOf('=', '+', '-', '@', '\t', '\r')
 }

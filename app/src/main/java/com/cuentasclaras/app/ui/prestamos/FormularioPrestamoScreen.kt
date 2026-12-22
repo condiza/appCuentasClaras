@@ -18,9 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +33,7 @@ import com.cuentasclaras.app.ui.components.CampoDinero
 import com.cuentasclaras.app.ui.components.CampoTexto
 import com.cuentasclaras.app.ui.components.Encabezado
 import com.cuentasclaras.app.ui.components.FilaAccion
+import com.cuentasclaras.app.ui.components.FilaValor
 import com.cuentasclaras.app.ui.components.TarjetaGlass
 import com.cuentasclaras.app.ui.theme.CuentasClarasTema
 import com.cuentasclaras.app.util.Formato
@@ -192,19 +191,5 @@ fun FormularioPrestamoScreen(
             BotonSecundario("Cancelar", onCancelar, modifier = Modifier.weight(1f))
             BotonPrincipal(if (editando) "Guardar cambios" else "Guardar préstamo", ::guardar, modifier = Modifier.weight(2f))
         }
-    }
-}
-
-/** Fila "etiqueta ........ valor". */
-@Composable
-fun FilaValor(etiqueta: String, valor: String, colorValor: Color = Color.Unspecified) {
-    val colores = CuentasClarasTema.colores
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(etiqueta, color = colores.textoSuave, fontSize = 13.sp)
-        Text(valor, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colorValor)
     }
 }

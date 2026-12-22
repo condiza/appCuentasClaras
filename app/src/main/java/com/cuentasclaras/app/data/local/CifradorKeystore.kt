@@ -27,6 +27,8 @@ class CifradorKeystore(private val alias: String = "cuentas_claras_datos") {
     }
 
     fun descifrar(bytes: ByteArray): ByteArray {
+        // GCM usa IV de 12 bytes y etiqueta de 16: cualquier otra cosa es un archivo dañado.
+        require(bytes.size > 1 + LARGO_IV + 16 && bytes[0].toInt() == LARGO_IV) { "Archivo cifrado inválido" }
         val largoIv = bytes[0].toInt()
         val iv = bytes.copyOfRange(1, 1 + largoIv)
         val cipher = Cipher.getInstance(TRANSFORMACION)
@@ -53,5 +55,6 @@ class CifradorKeystore(private val alias: String = "cuentas_claras_datos") {
     private companion object {
         const val PROVEEDOR = "AndroidKeyStore"
         const val TRANSFORMACION = "AES/GCM/NoPadding"
+        const val LARGO_IV = 12
     }
 }

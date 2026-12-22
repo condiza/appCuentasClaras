@@ -39,10 +39,13 @@ import com.cuentasclaras.app.domain.model.Gasto
 import com.cuentasclaras.app.domain.model.TipoGasto
 import com.cuentasclaras.app.ui.components.BotonIcono
 import com.cuentasclaras.app.ui.components.Chip
+import com.cuentasclaras.app.ui.components.DatoResumen
 import com.cuentasclaras.app.ui.components.Encabezado
 import com.cuentasclaras.app.ui.components.EstadoVacio
 import com.cuentasclaras.app.ui.components.SelectorSegmentado
 import com.cuentasclaras.app.ui.components.TarjetaGlass
+import com.cuentasclaras.app.ui.components.TarjetaTip
+import com.cuentasclaras.app.ui.components.Tips
 import com.cuentasclaras.app.ui.detalle
 import com.cuentasclaras.app.ui.texto
 import com.cuentasclaras.app.ui.theme.ColoresGlass
@@ -61,6 +64,7 @@ private val Filtros = listOf<Pair<String, TipoGasto?>>(
 fun GastosScreen(
     datos: DatosApp,
     onAjustes: () -> Unit,
+    onTipVisto: (String) -> Unit,
     onOpciones: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -83,13 +87,29 @@ fun GastosScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (Tips.GASTOS !in datos.ajustes.tipsVistos) {
+                TarjetaTip(
+                    titulo = "Tres tipos de gasto",
+                    puntos = listOf(
+                        "Fijo: se repite todos los meses (arriendo, internet, transporte).",
+                        "Cuotas: cada vez que cierras el mes se descuenta una cuota, y al pagar la última desaparece solo.",
+                        "Solo este mes: un gasto puntual que se borra al cerrar el mes.",
+                        "Toca cualquier gasto para marcarlo como pagado, editarlo o eliminarlo. Para agregar uno, usa el botón + de abajo.",
+                    ),
+                    onEntendido = { onTipVisto(Tips.GASTOS) },
+                )
+            }
             TarjetaGlass {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Total("Total del mes", datos.gastos.sumOf { it.valor }, Modifier.weight(1f))
-                    Total("Fijos", datos.gastos.filter { it.tipo == TipoGasto.FIJO }.sumOf { it.valor }, Modifier.weight(1f))
-                    Total(
+                    DatoResumen("Total del mes", Formato.moneda(datos.gastos.sumOf { it.valor }), Modifier.weight(1f))
+                    DatoResumen(
+                        "Fijos",
+                        Formato.moneda(datos.gastos.filter { it.tipo == TipoGasto.FIJO }.sumOf { it.valor }),
+                        Modifier.weight(1f),
+                    )
+                    DatoResumen(
                         "Cuotas y otros",
-                        datos.gastos.filter { it.tipo != TipoGasto.FIJO }.sumOf { it.valor },
+                        Formato.moneda(datos.gastos.filter { it.tipo != TipoGasto.FIJO }.sumOf { it.valor }),
                         Modifier.weight(1f),
                     )
                 }
@@ -123,15 +143,6 @@ fun GastosScreen(
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
-    }
-}
-
-@Composable
-private fun Total(etiqueta: String, valor: Long, modifier: Modifier = Modifier) {
-    val colores = CuentasClarasTema.colores
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(etiqueta, color = colores.textoSuave, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(Formato.moneda(valor), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
     }
 }
 
